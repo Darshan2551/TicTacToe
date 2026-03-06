@@ -1,0 +1,70 @@
+.leaderboard-shell {
+  display: grid;
+  gap: 18px;
+}
+
+.leaderboard-card {
+  padding: 18px;
+}
+
+.leaderboard-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rank-table-wrap {
+  margin-top: 14px;
+  overflow: auto;
+  border: 1px solid rgba(120, 146, 198, 0.26);
+  border-radius: 14px;
+}
+
+.rank-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 670px;
+}
+
+.rank-table th,
+.rank-table td {
+  padding: 11px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(120, 146, 198, 0.15);
+}
+
+.rank-table th {
+  font-family: 'Chakra Petch', sans-serif;
+  color: #ccddff;
+  background: rgba(8, 12, 26, 0.82);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.rank-table tr:hover td {
+  background: rgba(16, 26, 50, 0.48);
+}
+
+.rank-chip {
+  font-weight: 700;
+}
+
+.rank-chip.top-1 {
+  color: #ffd166;
+}
+
+.rank-chip.top-2 {
+  color: #d0e3ff;
+}
+
+.rank-chip.top-3 {
+  color: #f7b267;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px;
+  color: var(--muted);
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leaderboard • Neon Tic-Tac-Toe</title>
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/leaderboard.css" />
+</head>
+<body>
+  <main class="leaderboard-shell">
+    <section class="leaderboard-card glass-panel">
+      <div class="leaderboard-head">
+        <div>
+          <h1 style="margin: 0;">Global Leaderboard</h1>
+          <p style="margin: 6px 0 0;">Top players ranked by rating, wins, and streaks.</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-outline" id="refreshBtn">Refresh</button>
+          <button class="btn btn-primary" data-nav="/">Play Now</button>
+        </div>
+      </div>
+
+      <div class="rank-table-wrap" id="tableWrap">
+        <table class="rank-table" id="leaderboardTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Rating</th>
+              <th>Wins</th>
+              <th>Losses</th>
+              <th>Draws</th>
+              <th>Win Streak</th>
+              <th>Best Streak</th>
+              <th>Games</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="app-toast" id="toastRoot"></div>
+
+  <script src="/js/storage.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/navigation.js"></script>
+  <script src="/js/leaderboard.js"></script>
+</body>
+</html>

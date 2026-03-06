@@ -1,0 +1,40 @@
+{
+  "name": "neon-tic-tac-toe-multiplayer",
+  "version": "1.0.0",
+  "description": "Modern realtime multiplayer Tic-Tac-Toe with AI, chat roasters, and leaderboard",
+  "main": "server/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js",
+    "generate:sounds": "node scripts/generate-sounds.js",
+    "test:integration": "node scripts/integration-flow-check.js"
+  },
+  "keywords": [
+    "tic-tac-toe",
+    "socket.io",
+    "express",
+    "multiplayer",
+    "game"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "compression": "^1.8.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "morgan": "^1.10.1",
+    "nanoid": "^5.1.6",
+    "socket.io": "^4.8.1",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10",
+    "socket.io-client": "^4.8.3"
+  }
+}

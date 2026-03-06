@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Arena • Neon Tic-Tac-Toe</title>
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/game.css" />
+</head>
+<body>
+  <main>
+    <section class="top-controls">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <span class="tag" id="modeBadge">Mode: -</span>
+        <span class="tag" id="roomCodeBadge">Room: --</span>
+        <span class="tag" id="connectionBadge">Connecting...</span>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-ghost" id="copyRoomBtn">Copy Code</button>
+        <button class="btn btn-ghost" id="shareRoomBtn">Share</button>
+        <button class="btn btn-outline" id="toggleSoundBtn">Sound: On</button>
+        <button class="btn btn-outline mobile-chat-toggle" id="mobileChatToggle">Chat</button>
+        <button class="btn btn-danger" data-nav="/">Back</button>
+      </div>
+    </section>
+
+    <section class="game-shell">
+      <aside class="side-panel glass-panel">
+        <h3 class="header-line">Players</h3>
+
+        <article class="player-card" id="playerXCard">
+          <div class="player-row">
+            <div>
+              <div class="player-name" id="playerXName">X - Waiting...</div>
+              <div class="player-meta" id="playerXMeta">Player X</div>
+            </div>
+            <span class="connection-pill" id="playerXConnection"></span>
+          </div>
+        </article>
+
+        <article class="player-card" id="playerOCard">
+          <div class="player-row">
+            <div>
+              <div class="player-name" id="playerOName">O - Waiting...</div>
+              <div class="player-meta" id="playerOMeta">Player O</div>
+            </div>
+            <span class="connection-pill" id="playerOConnection"></span>
+          </div>
+        </article>
+
+        <div class="timer-wrap">
+          <div class="timer-bar"><span id="turnTimerBar"></span></div>
+          <span class="timer-value" id="turnTimerValue">20</span>
+        </div>
+
+        <div class="status-banner" id="statusBanner">Preparing match...</div>
+
+        <div class="actions-row">
+          <button class="btn btn-primary" id="rematchBtn">Rematch</button>
+          <button class="btn btn-outline" id="leaveRoomBtn">Leave Room</button>
+        </div>
+      </aside>
+
+      <section class="board-panel glass-panel">
+        <h3 class="header-line">Battle Board</h3>
+        <div class="board-wrap" id="boardWrap">
+          <div class="board-grid" id="boardGrid"></div>
+        </div>
+      </section>
+
+      <aside class="chat-panel glass-panel mobile-collapsed" id="chatPanel">
+        <div class="chat-head">
+          <h3 class="header-line" style="margin-bottom: 0;">Roaster Chat</h3>
+          <span class="tag" id="spectatorCountTag">Spectators: 0</span>
+        </div>
+
+        <div class="quick-grid" id="emojiGrid">
+          <button class="btn btn-ghost quick-btn" data-roast="??" type="button">??</button>
+          <button class="btn btn-ghost quick-btn" data-roast="??" type="button">??</button>
+          <button class="btn btn-ghost quick-btn" data-roast="??" type="button">??</button>
+          <button class="btn btn-ghost quick-btn" data-roast="??" type="button">??</button>
+          <button class="btn btn-ghost quick-btn" data-roast="??" type="button">??</button>
+          <button class="btn btn-ghost quick-btn" data-roast="??" type="button">??</button>
+        </div>
+
+        <div class="quick-grid" id="quickMessageGrid">
+          <button class="btn btn-outline quick-btn" data-roast="Too Easy!" type="button">Too Easy!</button>
+          <button class="btn btn-outline quick-btn" data-roast="Nice Move!" type="button">Nice Move!</button>
+          <button class="btn btn-outline quick-btn" data-roast="You Got Lucky!" type="button">You Got Lucky!</button>
+          <button class="btn btn-outline quick-btn" data-roast="Rematch?" type="button">Rematch?</button>
+          <button class="btn btn-outline quick-btn" data-roast="No Way!" type="button">No Way!</button>
+          <button class="btn btn-outline quick-btn" data-roast="GG" type="button">GG</button>
+        </div>
+
+        <div class="chat-log" id="chatLog"></div>
+
+        <div class="chat-send">
+          <input class="input" id="chatInput" maxlength="80" placeholder="Type custom message" />
+          <button class="btn btn-primary" id="sendChatBtn">Send</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="floating-bubbles" id="floatingBubbles"></div>
+  <div class="app-toast" id="toastRoot"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/storage.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/navigation.js"></script>
+  <script src="/js/gameCore.js"></script>
+  <script src="/js/ai.js"></script>
+  <script src="/js/sound.js"></script>
+  <script src="/js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Tic-Tac-Toe Arena</title>
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
+</head>
+<body>
+  <main class="landing-shell">
+    <section class="hero glass-panel">
+      <div class="hero-content">
+        <span class="title-badge">Realtime Multiplayer • AI Modes • Leaderboard</span>
+        <div class="title-stack">
+          <h1>Neon Tic-Tac-Toe Arena</h1>
+          <p>Fast online battles, adaptive board sizes, AI difficulty levels, and live roaster chat built for mobile and desktop.</p>
+        </div>
+        <div class="footer-links">
+          <button class="btn btn-primary" id="createGameBtn">Create Game</button>
+          <button class="btn btn-outline" id="joinGameBtn">Join Game</button>
+          <button class="btn btn-outline" id="aiGameBtn">Play With AI</button>
+          <button class="btn btn-ghost" data-nav="/leaderboard">Leaderboard</button>
+          <button class="btn btn-ghost" id="howToBtn">How To Play</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-grid">
+      <article class="panel glass-panel">
+        <h3 class="header-line">Player Profile</h3>
+        <div class="field-grid">
+          <label>
+            <span>Username</span>
+            <input class="input" id="usernameInput" maxlength="16" placeholder="Enter username" />
+          </label>
+
+          <label>
+            <span>Grid Size</span>
+            <select class="select" id="gridSizeSelect">
+              <option value="3">3x3 Classic</option>
+              <option value="5">5x5 Extended</option>
+              <option value="7">7x7 Pro</option>
+            </select>
+          </label>
+
+          <label>
+            <span>AI Difficulty</span>
+            <select class="select" id="aiDifficultySelect">
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard (Minimax)</option>
+            </select>
+          </label>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <span>Avatar</span>
+          <div class="avatar-picker" id="avatarPicker">
+            <button class="avatar-option" data-avatar="??" type="button">??</button>
+            <button class="avatar-option" data-avatar="??" type="button">??</button>
+            <button class="avatar-option" data-avatar="??" type="button">??</button>
+            <button class="avatar-option" data-avatar="??" type="button">??</button>
+            <button class="avatar-option" data-avatar="??" type="button">??</button>
+            <button class="avatar-option" data-avatar="??" type="button">??</button>
+            <button class="avatar-option" data-avatar="??" type="button">??</button>
+            <button class="avatar-option" data-avatar="??" type="button">??</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel glass-panel">
+        <h3 class="header-line">Join A Room</h3>
+        <p>Enter a 6-character room code. If both player slots are full, you can still enter as spectator mode.</p>
+        <div class="join-inline">
+          <input class="input" id="roomCodeInput" maxlength="6" placeholder="Room Code" autocomplete="off" />
+          <button class="btn btn-primary" id="joinRoomDirectBtn">Join</button>
+        </div>
+
+        <h3 class="header-line" style="margin-top: 18px;">Game Modes</h3>
+        <div class="mode-list">
+          <button class="btn btn-outline mode-btn" id="createGameAltBtn">Online Multiplayer: Create + Share Code</button>
+          <button class="btn btn-outline mode-btn" id="joinGameAltBtn">Online Multiplayer: Join Existing Room</button>
+          <button class="btn btn-outline mode-btn" id="aiGameAltBtn">Single Player: Battle AI</button>
+          <button class="btn btn-ghost mode-btn" data-nav="/leaderboard">View Top Ranked Players</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="howToModal">
+    <div class="modal-card glass-panel">
+      <h3 class="header-line">How To Play</h3>
+      <ol class="how-list">
+        <li>Choose your username, avatar, and preferred board size.</li>
+        <li>Create a room to generate a code, or join one with a room code.</li>
+        <li>Take turns placing X and O before your move timer hits zero.</li>
+        <li>Use roaster chat for quick reactions, emojis, and rematch requests.</li>
+        <li>Win matches to climb the leaderboard rating ladder.</li>
+      </ol>
+      <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+        <button class="btn btn-primary" id="closeHowToBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-toast" id="toastRoot"></div>
+
+  <script src="/js/storage.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/navigation.js"></script>
+  <script src="/js/sound.js"></script>
+  <script src="/js/index.js"></script>
+</body>
+</html>

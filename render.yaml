@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: neon-tic-tac-toe
+    env: node
+    plan: free
+    buildCommand: npm install && npm run generate:sounds
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MOVE_TIMER_SECONDS
+        value: "20"
+      - key: DISCONNECT_GRACE_MS
+        value: "60000"
+      - key: ROOM_IDLE_MS
+        value: "1800000"
