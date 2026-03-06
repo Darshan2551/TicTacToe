@@ -1,6 +1,7 @@
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
+const DEFAULT_AVATAR = '\u{1F60E}';
 
 function expectedScore(ratingA, ratingB) {
   return 1 / (1 + 10 ** ((ratingB - ratingA) / 400));
@@ -28,7 +29,7 @@ class LeaderboardStore {
     await this.db.run(`
       CREATE TABLE IF NOT EXISTS players (
         username TEXT PRIMARY KEY COLLATE NOCASE,
-        avatar TEXT NOT NULL DEFAULT '??',
+        avatar TEXT NOT NULL DEFAULT '${DEFAULT_AVATAR}',
         wins INTEGER NOT NULL DEFAULT 0,
         losses INTEGER NOT NULL DEFAULT 0,
         draws INTEGER NOT NULL DEFAULT 0,
@@ -54,7 +55,7 @@ class LeaderboardStore {
     `);
   }
 
-  async ensureProfile(username, avatar = '??') {
+  async ensureProfile(username, avatar = DEFAULT_AVATAR) {
     const cleanName = String(username || '').trim();
     if (!cleanName) {
       throw new Error('Username is required.');

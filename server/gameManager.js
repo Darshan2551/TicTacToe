@@ -1,4 +1,4 @@
-const crypto = require('crypto');
+﻿const crypto = require('crypto');
 
 const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const VALID_GRID_SIZES = new Set([3, 5, 7]);
@@ -7,6 +7,7 @@ const WIN_LENGTH_BY_SIZE = {
   5: 4,
   7: 5,
 };
+const DEFAULT_AVATAR = '\u{1F60E}';
 
 function generateToken() {
   return crypto.randomUUID().replace(/-/g, '');
@@ -20,7 +21,7 @@ function sanitizeUsername(name) {
 }
 
 function sanitizeAvatar(avatar) {
-  const fallback = '??';
+  const fallback = DEFAULT_AVATAR;
   const text = String(avatar || '').trim();
   if (!text) {
     return fallback;
@@ -249,7 +250,7 @@ class GameManager {
     room.spectators.set(socketId, {
       id: spectatorId,
       username: sanitizeUsername(profile?.username || `Spec${Math.floor(Math.random() * 1000)}`),
-      avatar: sanitizeAvatar(profile?.avatar || '??'),
+      avatar: sanitizeAvatar(profile?.avatar || DEFAULT_AVATAR),
       socketId,
       joinedAt: Date.now(),
     });
@@ -313,7 +314,7 @@ class GameManager {
     room.spectators.set(socketId, {
       id: spectatorId,
       username: sanitizeUsername(profile?.username || `Spec${Math.floor(Math.random() * 1000)}`),
-      avatar: sanitizeAvatar(profile?.avatar || '??'),
+      avatar: sanitizeAvatar(profile?.avatar || DEFAULT_AVATAR),
       socketId,
       joinedAt: Date.now(),
     });
@@ -494,7 +495,7 @@ class GameManager {
     } else {
       symbol = 'S';
       username = sanitizeUsername(senderName || 'Spectator');
-      avatar = sanitizeAvatar(senderAvatar || '??');
+      avatar = sanitizeAvatar(senderAvatar || DEFAULT_AVATAR);
     }
 
     const entry = {
@@ -701,3 +702,4 @@ module.exports = {
   sanitizeAvatar,
   normalizeGridSize,
 };
+

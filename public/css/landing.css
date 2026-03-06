@@ -1,4 +1,4 @@
-.landing-shell {
+﻿.landing-shell {
   display: grid;
   gap: 22px;
 }
@@ -143,6 +143,15 @@
   color: #d3e0ff;
 }
 
+.setup-modal-card {
+  width: min(640px, 95vw);
+}
+
+.setup-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 10px;
+}
+
 .footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -172,4 +181,9 @@
   .join-inline {
     grid-template-columns: 1fr;
   }
+
+  .setup-grid {
+    grid-template-columns: 1fr;
+  }
 }
+

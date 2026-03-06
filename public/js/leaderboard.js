@@ -1,4 +1,5 @@
 (function leaderboardPage(globalObj) {
+  const DEFAULT_AVATAR = '\u{1F60E}';
   const tbody = document.querySelector('#leaderboardBody');
   const refreshBtn = document.querySelector('#refreshBtn');
   const toastRoot = document.querySelector('#toastRoot');
@@ -34,7 +35,7 @@
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><span class="rank-chip ${rankClass(rank)}">#${rank}</span></td>
-        <td>${player.avatar || '??'} ${player.username}</td>
+        <td>${player.avatar || DEFAULT_AVATAR} ${player.username}</td>
         <td>${player.rating}</td>
         <td>${player.wins}</td>
         <td>${player.losses}</td>

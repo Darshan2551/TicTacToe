@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Arena � Neon Tic-Tac-Toe</title>
+  <title>Game Arena • Neon Tic-Tac-Toe</title>
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/game.css" />
 </head>
@@ -72,16 +72,19 @@
       <aside class="chat-panel glass-panel mobile-collapsed" id="chatPanel">
         <div class="chat-head">
           <h3 class="header-line" style="margin-bottom: 0;">Roaster Chat</h3>
-          <span class="tag" id="spectatorCountTag">Spectators: 0</span>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <span class="tag" id="spectatorCountTag">Spectators: 0</span>
+            <button class="btn btn-ghost chat-close-btn" id="closeChatBtn" type="button">Close</button>
+          </div>
         </div>
 
         <div class="quick-grid" id="emojiGrid">
-          <button class="btn btn-ghost quick-btn" data-roast="??" type="button">??</button>
-          <button class="btn btn-ghost quick-btn" data-roast="??" type="button">??</button>
-          <button class="btn btn-ghost quick-btn" data-roast="??" type="button">??</button>
-          <button class="btn btn-ghost quick-btn" data-roast="??" type="button">??</button>
-          <button class="btn btn-ghost quick-btn" data-roast="??" type="button">??</button>
-          <button class="btn btn-ghost quick-btn" data-roast="??" type="button">??</button>
+          <button class="btn btn-ghost quick-btn" data-roast="&#x1F44F;" type="button">&#x1F44F;</button>
+          <button class="btn btn-ghost quick-btn" data-roast="&#x1F525;" type="button">&#x1F525;</button>
+          <button class="btn btn-ghost quick-btn" data-roast="&#x1F62E;" type="button">&#x1F62E;</button>
+          <button class="btn btn-ghost quick-btn" data-roast="&#x1F622;" type="button">&#x1F622;</button>
+          <button class="btn btn-ghost quick-btn" data-roast="&#x1F60E;" type="button">&#x1F60E;</button>
+          <button class="btn btn-ghost quick-btn" data-roast="&#x1F389;" type="button">&#x1F389;</button>
         </div>
 
         <div class="quick-grid" id="quickMessageGrid">
@@ -103,6 +106,11 @@
     </section>
   </main>
 
+  <div class="chat-backdrop" id="chatBackdrop"></div>
+  <div class="winner-celebration" id="winnerCelebration" aria-hidden="true">
+    <div class="winner-text" id="winnerText">Winner!</div>
+    <div class="confetti-field" id="confettiField"></div>
+  </div>
   <div class="floating-bubbles" id="floatingBubbles"></div>
   <div class="app-toast" id="toastRoot"></div>
 
@@ -116,3 +124,4 @@
   <script src="/js/game.js"></script>
 </body>
 </html>
+

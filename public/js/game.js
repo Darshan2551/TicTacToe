@@ -1,5 +1,7 @@
-(function gamePage(globalObj) {
+﻿(function gamePage(globalObj) {
   const query = new URLSearchParams(globalObj.location.search);
+  const DEFAULT_AVATAR = '\u{1F60E}';
+  const CONFETTI_COLORS = ['#2ad4ff', '#00f5c4', '#ffd166', '#ff607b', '#8ca7ff', '#ff9f68'];
   const requestedAction = String(query.get('action') || '').trim().toLowerCase();
   const requestedRoomCode = String(query.get('room') || '').trim().toUpperCase();
   const hasRequestedRoomCode = /^[A-Z0-9]{6}$/.test(requestedRoomCode);
@@ -50,6 +52,8 @@
     localTimerInterval: null,
     gameStartPlayed: false,
     syncedRoomStateOnce: false,
+    lastCelebrationKey: null,
+    celebrationTimeout: null,
   };
 
   const dom = {
@@ -80,7 +84,12 @@
     shareRoomBtn: document.querySelector('#shareRoomBtn'),
     toggleSoundBtn: document.querySelector('#toggleSoundBtn'),
     mobileChatToggle: document.querySelector('#mobileChatToggle'),
+    closeChatBtn: document.querySelector('#closeChatBtn'),
+    chatBackdrop: document.querySelector('#chatBackdrop'),
     floatingBubbles: document.querySelector('#floatingBubbles'),
+    winnerCelebration: document.querySelector('#winnerCelebration'),
+    winnerText: document.querySelector('#winnerText'),
+    confettiField: document.querySelector('#confettiField'),
     toastRoot: document.querySelector('#toastRoot'),
   };
 
@@ -96,14 +105,14 @@
     if (!player) {
       return {
         name: fallbackName,
-        avatar: '?',
+        avatar: DEFAULT_AVATAR,
         connected: false,
       };
     }
 
     return {
       name: player.username || fallbackName,
-      avatar: player.avatar || '??',
+      avatar: player.avatar || DEFAULT_AVATAR,
       connected: player.connected !== false,
     };
   }
@@ -133,6 +142,75 @@
   function updateRoomBadge() {
     dom.modeBadge.textContent = modeLabel();
     dom.roomCodeBadge.textContent = `Room: ${safeRoomCode()}`;
+  }
+
+  function isMobileLayout() {
+    return globalObj.innerWidth < 1120;
+  }
+
+  function renderChatVisibility() {
+    const shouldCollapse = isMobileLayout() ? state.chatCollapsed : false;
+    dom.chatPanel.classList.toggle('mobile-collapsed', shouldCollapse);
+    dom.chatBackdrop.classList.toggle('active', isMobileLayout() && !shouldCollapse);
+    dom.mobileChatToggle.textContent = shouldCollapse ? 'Chat' : 'Close Chat';
+  }
+
+  function hideWinnerCelebration() {
+    if (state.celebrationTimeout) {
+      globalObj.clearTimeout(state.celebrationTimeout);
+      state.celebrationTimeout = null;
+    }
+    dom.winnerCelebration.classList.remove('active');
+    dom.confettiField.innerHTML = '';
+  }
+
+  function getWinnerMessage() {
+    if (!state.winner) {
+      return 'Draw Match!';
+    }
+
+    if (state.mode === 'ai') {
+      return state.winner === 'X' ? 'You Win!' : 'AI Wins!';
+    }
+
+    if (state.role === 'spectator') {
+      return `${state.winner} Wins!`;
+    }
+
+    return state.winner === state.symbol ? 'You Win!' : 'Opponent Wins!';
+  }
+
+  function triggerWinnerCelebration() {
+    if (state.status !== 'finished') {
+      return;
+    }
+
+    const boardKey = Array.isArray(state.board) ? state.board.map((cell) => cell || '-').join('') : '';
+    const celebrationKey = `${safeRoomCode()}|${state.winner || 'draw'}|${boardKey}`;
+    if (state.lastCelebrationKey === celebrationKey) {
+      return;
+    }
+
+    state.lastCelebrationKey = celebrationKey;
+    dom.winnerText.textContent = getWinnerMessage();
+    dom.confettiField.innerHTML = '';
+
+    const pieces = 64;
+    for (let i = 0; i < pieces; i += 1) {
+      const piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+      piece.style.setProperty('--drift', `${Math.floor(Math.random() * 140 - 70)}px`);
+      piece.style.setProperty('--fall-ms', `${1400 + Math.floor(Math.random() * 900)}ms`);
+      piece.style.setProperty('--delay-ms', `${Math.floor(Math.random() * 360)}ms`);
+      dom.confettiField.appendChild(piece);
+    }
+
+    dom.winnerCelebration.classList.add('active');
+    state.celebrationTimeout = globalObj.setTimeout(() => {
+      hideWinnerCelebration();
+    }, 2500);
   }
 
   function playerCanMove() {
@@ -267,10 +345,20 @@
       item.className = 'chat-item';
       const t = new Date(entry.createdAt || Date.now());
       const time = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
-      item.innerHTML = `
-        <div>${entry.avatar || '??'} <strong>${entry.username || 'Player'}</strong>: ${entry.message}</div>
-        <div class="meta">${time}</div>
-      `;
+
+      const row = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = entry.username || 'Player';
+      row.textContent = `${entry.avatar || DEFAULT_AVATAR} `;
+      row.appendChild(strong);
+      row.appendChild(document.createTextNode(`: ${entry.message || ''}`));
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = time;
+
+      item.appendChild(row);
+      item.appendChild(meta);
       dom.chatLog.appendChild(item);
     });
 
@@ -285,8 +373,7 @@
     renderBoard();
     renderStatus();
     renderChat();
-
-    dom.chatPanel.classList.toggle('mobile-collapsed', state.chatCollapsed);
+    renderChatVisibility();
   }
 
   function markMoveAnimation(indices) {
@@ -319,19 +406,21 @@
     if (previousStatus !== 'finished' && state.status === 'finished') {
       if (!state.winner) {
         globalObj.TTTSound.play('draw', { volume: 0.7 });
-        return;
-      }
-
-      if (state.mode === 'ai') {
+      } else if (state.mode === 'ai') {
         globalObj.TTTSound.play(state.winner === 'X' ? 'win' : 'lose', { volume: 0.78 });
-        return;
-      }
-
-      if (state.role === 'player') {
+      } else if (state.role === 'player') {
         globalObj.TTTSound.play(state.winner === state.symbol ? 'win' : 'lose', { volume: 0.78 });
       } else {
         globalObj.TTTSound.play('notify', { volume: 0.6 });
       }
+
+      triggerWinnerCelebration();
+      return;
+    }
+
+    if (state.status !== 'finished') {
+      state.lastCelebrationKey = null;
+      hideWinnerCelebration();
     }
   }
 
@@ -388,7 +477,7 @@
   function showFloatingBubble(entry) {
     const bubble = document.createElement('div');
     bubble.className = 'float-bubble';
-    bubble.textContent = `${entry.avatar || '??'} ${entry.message}`;
+    bubble.textContent = `${entry.avatar || DEFAULT_AVATAR} ${entry.message}`;
 
     let targetRect;
     if (entry.symbol === 'X') {
@@ -512,6 +601,8 @@
     state.status = 'playing';
     state.winner = null;
     state.winLine = [];
+    state.lastCelebrationKey = null;
+    hideWinnerCelebration();
     state.turn = state.turn === 'X' ? 'O' : 'X';
     state.board = globalObj.TTTCore.createBoard(state.gridSize);
     state.pendingMove = null;
@@ -550,34 +641,42 @@
     copyRoomCode();
   }
 
-  function toggleChatPanel() {
-    state.chatCollapsed = !state.chatCollapsed;
-    dom.chatPanel.classList.toggle('mobile-collapsed', state.chatCollapsed);
+  function setChatCollapsed(collapsed) {
+    state.chatCollapsed = Boolean(collapsed);
+    renderChatVisibility();
   }
 
-  function wireSwipeGestures() {
+  function toggleChatPanel() {
+    setChatCollapsed(!state.chatCollapsed);
+  }
+
+  function bindHorizontalSwipe(element) {
     let startX = 0;
     let startY = 0;
 
-    dom.boardWrap.addEventListener('touchstart', (event) => {
-      const t = event.touches[0];
-      startX = t.clientX;
-      startY = t.clientY;
+    element.addEventListener('touchstart', (event) => {
+      const touch = event.touches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
     }, { passive: true });
 
-    dom.boardWrap.addEventListener('touchend', (event) => {
-      const t = event.changedTouches[0];
-      const dx = t.clientX - startX;
-      const dy = t.clientY - startY;
+    element.addEventListener('touchend', (event) => {
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
       if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy)) return;
 
       if (dx < 0) {
-        state.chatCollapsed = false;
+        setChatCollapsed(false);
       } else {
-        state.chatCollapsed = true;
+        setChatCollapsed(true);
       }
-      renderAll();
     }, { passive: true });
+  }
+
+  function wireSwipeGestures() {
+    bindHorizontalSwipe(dom.boardWrap);
+    bindHorizontalSwipe(dom.chatPanel);
   }
 
   function parseServerError(response) {
@@ -819,7 +918,7 @@
           message: aiReplies[Math.floor(Math.random() * aiReplies.length)],
           symbol: 'O',
           username: `Neon Bot (${state.difficulty})`,
-          avatar: '??',
+          avatar: '\u{1F916}',
           createdAt: Date.now(),
         });
       }, 500 + Math.floor(Math.random() * 500));
@@ -893,6 +992,8 @@
     });
 
     dom.mobileChatToggle.addEventListener('click', toggleChatPanel);
+    dom.closeChatBtn.addEventListener('click', () => setChatCollapsed(true));
+    dom.chatBackdrop.addEventListener('click', () => setChatCollapsed(true));
 
     dom.sendChatBtn.addEventListener('click', async () => {
       const text = dom.chatInput.value;
@@ -943,12 +1044,20 @@
       }
     });
 
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isMobileLayout() && !state.chatCollapsed) {
+        setChatCollapsed(true);
+      }
+    });
+
     wireSwipeGestures();
   }
 
   function initializeAIMode() {
     state.roomCode = 'AI-LOCAL';
     state.status = 'playing';
+    state.lastCelebrationKey = null;
+    hideWinnerCelebration();
     state.turn = 'X';
     state.timerSeconds = 20;
     state.timerRemaining = 20;
@@ -960,7 +1069,7 @@
       },
       O: {
         username: `Neon Bot (${state.difficulty})`,
-        avatar: '??',
+        avatar: '\u{1F916}',
         connected: true,
       },
     };
@@ -976,6 +1085,8 @@
 
   function initializeOnlineMode() {
     state.status = 'waiting';
+    state.lastCelebrationKey = null;
+    hideWinnerCelebration();
     state.players = {
       X: {
         username: profile.username,
@@ -1008,11 +1119,10 @@
 
     window.addEventListener('resize', () => {
       if (window.innerWidth >= 1120) {
-        state.chatCollapsed = false;
-      } else if (window.innerWidth < 1120 && !dom.chatPanel.classList.contains('mobile-collapsed')) {
-        state.chatCollapsed = false;
+        setChatCollapsed(false);
+      } else {
+        renderChatVisibility();
       }
-      renderAll();
     });
   }
 
@@ -1032,3 +1142,4 @@
 
   init();
 })(window);
+

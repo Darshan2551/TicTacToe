@@ -1,7 +1,8 @@
-(function attachStorage(globalObj) {
+﻿(function attachStorage(globalObj) {
   const PROFILE_KEY = 'tictactoe.profile.v1';
   const SESSION_KEY = 'tictactoe.session.v1';
   const SETTINGS_KEY = 'tictactoe.settings.v1';
+  const DEFAULT_AVATAR = '\u{1F60E}';
 
   function safeRead(key, fallback) {
     try {
@@ -24,7 +25,7 @@
   function defaultProfile() {
     return {
       username: `Player${Math.floor(Math.random() * 900 + 100)}`,
-      avatar: '??',
+      avatar: DEFAULT_AVATAR,
     };
   }
 
@@ -36,7 +37,7 @@
     saveProfile(profile) {
       const next = {
         username: String(profile?.username || '').trim().slice(0, 16) || defaultProfile().username,
-        avatar: Array.from(String(profile?.avatar || '').trim())[0] || '??',
+        avatar: Array.from(String(profile?.avatar || '').trim())[0] || DEFAULT_AVATAR,
       };
       safeWrite(PROFILE_KEY, next);
       return next;
@@ -78,3 +79,4 @@
 
   globalObj.TTTStorage = storage;
 })(window);
+
